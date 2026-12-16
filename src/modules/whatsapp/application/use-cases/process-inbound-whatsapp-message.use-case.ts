@@ -23,6 +23,7 @@ import {
 } from '@modules/conversation-flow/application/ports/apm-handoff.port';
 import { RequestHumanHandoffUseCase } from './request-human-handoff.use-case';
 import { ConversationInactivityService } from '../services/conversation-inactivity.service';
+import { OutOfHoursNoticeService } from '../services/out-of-hours-notice.service';
 import { normalizeWhatsAppContactId } from '../../domain/whatsapp-phone';
 
 @Injectable()
@@ -47,6 +48,8 @@ export class ProcessInboundWhatsAppMessageUseCase {
     @Inject(APM_HANDOFF_PORT) private readonly apmHandoffPort?: ApmHandoffPort,
     @Optional()
     private readonly conversationInactivityService?: ConversationInactivityService,
+    @Optional()
+    private readonly outOfHoursNoticeService?: OutOfHoursNoticeService,
   ) {}
 
   async execute(payload: ParsedWhatsAppWebhook): Promise<void> {
@@ -70,6 +73,18 @@ export class ProcessInboundWhatsAppMessageUseCase {
         payload.locale,
       );
 
+    const outOfHoursNotice = this.outOfHoursNoticeService?.getNotice() ?? null;
+    // Se consulta antes de guardar el mensaje entrante. La bienvenida del CRM
+    // es saliente, asi que la primera respuesta del lead sigue contando.
+    const isFirstInbound =
+      outOfHoursNotice !== null &&
+      !(
+        await this.messageRepository.listRecentByConversationId(
+          conversation.id,
+          20,
+        )
+      ).some((message) => message.direction === 'INBOUND');
+
     await this.messageRepository.create({
       conversationId: conversation.id,
       direction: 'INBOUND',
@@ -88,6 +103,7 @@ export class ProcessInboundWhatsAppMessageUseCase {
       },
     );
     let handoffResult: ApmHandoffResult | undefined;
+    const askedForAdvisor = flowResult.requestHandoff;
     if (flowResult.requestHandoff) {
       const values = flowResult.state.variables;
       let handoffSucceeded = !this.apmHandoffPort;
@@ -175,6 +191,24 @@ export class ProcessInboundWhatsAppMessageUseCase {
         },
       });
       await this.queueOutboundMessageUseCase.execute(outboundMessage.id);
+    }
+    // Va en un mensaje aparte: la bienvenida y el asesor llevan imagen, y el
+    // texto agregado podria pasar el limite de caracteres del pie de foto.
+    if (
+      outOfHoursNotice &&
+      flowResult.messages.length > 0 &&
+      (isFirstInbound || askedForAdvisor || flowResult.showsWelcome)
+    ) {
+      const noticeMessage = await this.messageRepository.create({
+        conversationId: conversation.id,
+        direction: 'OUTBOUND',
+        type: 'TEXT',
+        providerMessageId: null,
+        text: outOfHoursNotice,
+        status: 'QUEUED',
+        metadata: { responseSource: 'OUT_OF_HOURS_NOTICE' },
+      });
+      await this.queueOutboundMessageUseCase.execute(noticeMessage.id);
     }
     if (flowResult.messages.length > 0) return;
 

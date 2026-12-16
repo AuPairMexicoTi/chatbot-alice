@@ -40,4 +40,6 @@ export type FlowResult = {
   messages: string[];
   requestHandoff: boolean;
   imageUrl?: string;
+  // El turno entro al nodo inicial (bienvenida y menu principal).
+  showsWelcome?: boolean;
 };

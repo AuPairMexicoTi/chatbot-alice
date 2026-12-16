@@ -15,6 +15,7 @@ import { QueueOutboundMessageUseCase } from './queue-outbound-message.use-case';
 import { RequestHumanHandoffUseCase } from './request-human-handoff.use-case';
 import { ConversationFlowStateService } from '@modules/conversation-flow/application/conversation-flow-state.service';
 import { ParsedWhatsAppWebhook } from '../../infrastructure/parsers/whatsapp-webhook.parser';
+import { OutOfHoursNoticeService } from '../services/out-of-hours-notice.service';
 
 describe('ProcessInboundWhatsAppMessageUseCase', () => {
   const incomingMessage = (
@@ -480,5 +481,75 @@ describe('ProcessInboundWhatsAppMessageUseCase', () => {
       conversation.id,
     );
     expect(openHandoff).not.toBeNull();
+  });
+  describe('out of hours notice', () => {
+    const buildUseCase = () => {
+      const store = new InMemoryStore();
+      const conversationRepository = new InMemoryConversationRepository(store);
+      const messageRepository = new InMemoryMessageRepository(store);
+      const useCase = new ProcessInboundWhatsAppMessageUseCase(
+        new InMemoryContactRepository(store),
+        conversationRepository,
+        messageRepository,
+        new ResolveAutoReplyUseCase(new InMemoryAutoReplyRepository()),
+        new GenerateConversationReplyUseCase(
+          new MockAiGateway(),
+          new InMemoryAiRunRepository(store),
+          messageRepository,
+          [],
+        ),
+        new QueueOutboundMessageUseCase(new InMemoryQueueAdapter()),
+        new ConversationFlowStateService(),
+        new RequestHumanHandoffUseCase(
+          new InMemoryHandoffRepository(store),
+          conversationRepository,
+        ),
+        undefined,
+        undefined,
+        new OutOfHoursNoticeService({
+          start: '07:00',
+          end: '22:00',
+          days: [1, 2, 3, 4, 5, 6, 7],
+          holidays: [],
+          outOfHoursMessage: '',
+        }),
+      );
+      const notices = () =>
+        [...store.messages.values()].filter(
+          (message) =>
+            message.metadata.responseSource === 'OUT_OF_HOURS_NOTICE',
+        );
+      return { useCase, notices };
+    };
+
+    afterEach(() => jest.useRealTimers());
+
+    const setMexicoTime = (time: string) =>
+      jest.useFakeTimers().setSystemTime(new Date(`2026-12-16T${time}-06:00`));
+
+    it('warns at night on the first message and when asking for an advisor', async () => {
+      setMexicoTime('23:30:00');
+      const { useCase, notices } = buildUseCase();
+
+      await useCase.execute(incomingMessage('wamid.night.1', 'Hola'));
+      expect(notices()).toHaveLength(1);
+      expect(notices()[0].text).toContain('7:00 a. m. a 10:00 p. m.');
+
+      await useCase.execute(incomingMessage('wamid.night.2', '2'));
+      expect(notices()).toHaveLength(1);
+
+      await useCase.execute(incomingMessage('wamid.night.3', 'asesor'));
+      expect(notices()).toHaveLength(2);
+    });
+
+    it('changes nothing during business hours', async () => {
+      setMexicoTime('12:00:00');
+      const { useCase, notices } = buildUseCase();
+
+      await useCase.execute(incomingMessage('wamid.day.1', 'Hola'));
+      await useCase.execute(incomingMessage('wamid.day.2', 'asesor'));
+
+      expect(notices()).toHaveLength(0);
+    });
   });
 });

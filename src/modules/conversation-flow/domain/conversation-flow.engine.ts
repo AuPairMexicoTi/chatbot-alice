@@ -375,6 +375,7 @@ export class ConversationFlowEngine {
       messages: [this.interpolate(node.content, state.variables)],
       requestHandoff: node.terminal === 'HANDOFF',
       imageUrl: node.imageUrl,
+      showsWelcome: node.id === definition.entryNodeId,
     };
   }
 

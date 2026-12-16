@@ -110,6 +110,22 @@ new message after `CONVERSATION_INACTIVITY_TIMEOUT_MINUTES` of inactivity
 (30 minutes by default), or after a flow has finished. Conversation history is
 kept; only the active flow state is restarted.
 
+## Business hours notice
+
+Outside business hours (America/Mexico_City), ALICE sends one extra message
+after its reply when the candidate writes for the first time, sees the welcome
+menu, or asks for an advisor. The advisor handoff to the CRM is unchanged.
+
+- `BUSINESS_HOURS_START` / `BUSINESS_HOURS_END` (`07:00` / `22:00`)
+- `BUSINESS_HOURS_DAYS` (`1,2,3,4,5`, where 1 is Monday)
+- `BUSINESS_HOURS_HOLIDAYS` (`MM-DD` every year or `YYYY-MM-DD` once; the
+  default has Mexico's statutory holidays, so update the movable ones yearly)
+- `OUT_OF_HOURS_MESSAGE` (empty uses the official coordination text with the
+  configured hours; it says Monday to Friday, so set it if you change the days)
+
+The CRM welcome sent as a Meta template cannot be edited, so the notice goes out
+when the candidate replies.
+
 ## WhatsApp outbound messages
 
 Outbound WhatsApp messages currently support:

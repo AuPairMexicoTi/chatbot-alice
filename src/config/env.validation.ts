@@ -84,6 +84,23 @@ export const envValidationSchema = Joi.object({
   CRM_WEBHOOK_SECRET: Joi.string().allow('').required(),
   CRM_ALICE_HANDOFFS_URL: Joi.string().uri().allow('').required(),
   CRM_ALICE_INTEGRATION_SECRET: Joi.string().allow('').required(),
+  BUSINESS_HOURS_START: Joi.string()
+    .pattern(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .allow('')
+    .default('07:00'),
+  BUSINESS_HOURS_END: Joi.string()
+    .pattern(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .allow('')
+    .default('22:00'),
+  BUSINESS_HOURS_DAYS: Joi.string()
+    .pattern(/^[1-7](\s*,\s*[1-7])*$/)
+    .allow('')
+    .default('1,2,3,4,5'),
+  BUSINESS_HOURS_HOLIDAYS: Joi.string()
+    .pattern(/^(\d{4}-)?\d{2}-\d{2}(\s*,\s*(\d{4}-)?\d{2}-\d{2})*$/)
+    .allow('')
+    .default('01-01,05-01,09-16,12-25,2027-02-01,2027-03-15,2027-11-15'),
+  OUT_OF_HOURS_MESSAGE: Joi.string().allow('').default(''),
   RETENTION_ENABLED: Joi.boolean().default(false),
   RETENTION_DRY_RUN: Joi.boolean().default(true),
   RETENTION_CONVERSATION_MONTHS: Joi.number().integer().min(1).default(6),
