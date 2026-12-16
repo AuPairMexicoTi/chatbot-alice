@@ -14,8 +14,6 @@ export const businessHoursConfig = registerAs('businessHours', () => ({
   )
     .split(',')
     .map((date) => date.trim()),
-  // Vacio = texto por defecto construido con el horario configurado.
-  outOfHoursMessage: process.env.OUT_OF_HOURS_MESSAGE ?? '',
 }));
 
 export type BusinessHoursConfig = ReturnType<typeof businessHoursConfig>;

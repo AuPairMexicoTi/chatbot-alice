@@ -1,3 +1,4 @@
+import { InMemoryFlowDefinitionRepository } from '@modules/conversation-flow/infrastructure/repositories/in-memory-flow-definition.repository';
 import { InMemoryAutoReplyRepository } from '@modules/auto-replies/infrastructure/repositories/in-memory-auto-reply.repository';
 import { ResolveAutoReplyUseCase } from '@modules/auto-replies/application/use-cases/resolve-auto-reply.use-case';
 import { RequestHumanHandoffTool } from '@modules/handoff/infrastructure/tools/request-human-handoff.tool';
@@ -484,6 +485,7 @@ describe('ProcessInboundWhatsAppMessageUseCase', () => {
   });
   describe('out of hours notice', () => {
     const buildUseCase = () => {
+      const flowDefinitionRepository = new InMemoryFlowDefinitionRepository();
       const store = new InMemoryStore();
       const conversationRepository = new InMemoryConversationRepository(store);
       const messageRepository = new InMemoryMessageRepository(store);
@@ -506,20 +508,22 @@ describe('ProcessInboundWhatsAppMessageUseCase', () => {
         ),
         undefined,
         undefined,
-        new OutOfHoursNoticeService({
-          start: '07:00',
-          end: '22:00',
-          days: [1, 2, 3, 4, 5, 6, 7],
-          holidays: [],
-          outOfHoursMessage: '',
-        }),
+        new OutOfHoursNoticeService(
+          {
+            start: '07:00',
+            end: '22:00',
+            days: [1, 2, 3, 4, 5, 6, 7],
+            holidays: [],
+          },
+          flowDefinitionRepository,
+        ),
       );
       const notices = () =>
         [...store.messages.values()].filter(
           (message) =>
             message.metadata.responseSource === 'OUT_OF_HOURS_NOTICE',
         );
-      return { useCase, notices };
+      return { useCase, notices, flowDefinitionRepository };
     };
 
     afterEach(() => jest.useRealTimers());
@@ -540,6 +544,18 @@ describe('ProcessInboundWhatsAppMessageUseCase', () => {
 
       await useCase.execute(incomingMessage('wamid.night.3', 'asesor'));
       expect(notices()).toHaveLength(2);
+    });
+
+    it('sends the text edited from APM', async () => {
+      setMexicoTime('23:30:00');
+      const { useCase, notices, flowDefinitionRepository } = buildUseCase();
+      await flowDefinitionRepository.updateNode('out-of-hours', {
+        content: 'Texto nuevo de marketing',
+      });
+
+      await useCase.execute(incomingMessage('wamid.edit.1', 'Hola'));
+
+      expect(notices()[0].text).toBe('Texto nuevo de marketing');
     });
 
     it('changes nothing during business hours', async () => {

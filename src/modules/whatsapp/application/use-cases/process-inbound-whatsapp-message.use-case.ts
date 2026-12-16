@@ -73,7 +73,8 @@ export class ProcessInboundWhatsAppMessageUseCase {
         payload.locale,
       );
 
-    const outOfHoursNotice = this.outOfHoursNoticeService?.getNotice() ?? null;
+    const outOfHoursNotice =
+      (await this.outOfHoursNoticeService?.getNotice()) ?? null;
     // Se consulta antes de guardar el mensaje entrante. La bienvenida del CRM
     // es saliente, asi que la primera respuesta del lead sigue contando.
     const isFirstInbound =
@@ -202,11 +203,16 @@ export class ProcessInboundWhatsAppMessageUseCase {
       const noticeMessage = await this.messageRepository.create({
         conversationId: conversation.id,
         direction: 'OUTBOUND',
-        type: 'TEXT',
+        type: outOfHoursNotice.imageUrl ? 'IMAGE' : 'TEXT',
         providerMessageId: null,
-        text: outOfHoursNotice,
+        text: outOfHoursNotice.text,
         status: 'QUEUED',
-        metadata: { responseSource: 'OUT_OF_HOURS_NOTICE' },
+        metadata: {
+          responseSource: 'OUT_OF_HOURS_NOTICE',
+          ...(outOfHoursNotice.imageUrl
+            ? { imageUrl: outOfHoursNotice.imageUrl }
+            : {}),
+        },
       });
       await this.queueOutboundMessageUseCase.execute(noticeMessage.id);
     }

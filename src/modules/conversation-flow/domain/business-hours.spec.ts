@@ -1,7 +1,4 @@
-import {
-  defaultOutOfHoursMessage,
-  isWithinBusinessHours,
-} from './business-hours';
+import { isWithinBusinessHours } from './business-hours';
 
 // Ciudad de Mexico es UTC-6 todo el año; 2026-12-16 es miercoles.
 const mexico = (dateTime: string): Date => new Date(`${dateTime}-06:00`);
@@ -55,12 +52,6 @@ describe('business hours', () => {
     );
     expect(isWithinBusinessHours(mexico('2026-12-16T12:00:00'), night)).toBe(
       false,
-    );
-  });
-
-  it('builds the official message with the configured hours', () => {
-    expect(defaultOutOfHoursMessage(everyDay)).toContain(
-      'Lunes a viernes: 7:00 a. m. a 10:00 p. m.',
     );
   });
 });

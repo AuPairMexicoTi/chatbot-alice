@@ -100,7 +100,6 @@ export const envValidationSchema = Joi.object({
     .pattern(/^(\d{4}-)?\d{2}-\d{2}(\s*,\s*(\d{4}-)?\d{2}-\d{2})*$/)
     .allow('')
     .default('01-01,05-01,09-16,12-25,2027-02-01,2027-03-15,2027-11-15'),
-  OUT_OF_HOURS_MESSAGE: Joi.string().allow('').default(''),
   RETENTION_ENABLED: Joi.boolean().default(false),
   RETENTION_DRY_RUN: Joi.boolean().default(true),
   RETENTION_CONVERSATION_MONTHS: Joi.number().integer().min(1).default(6),

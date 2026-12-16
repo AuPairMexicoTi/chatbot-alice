@@ -120,8 +120,10 @@ menu, or asks for an advisor. The advisor handoff to the CRM is unchanged.
 - `BUSINESS_HOURS_DAYS` (`1,2,3,4,5`, where 1 is Monday)
 - `BUSINESS_HOURS_HOLIDAYS` (`MM-DD` every year or `YYYY-MM-DD` once; the
   default has Mexico's statutory holidays, so update the movable ones yearly)
-- `OUT_OF_HOURS_MESSAGE` (empty uses the official coordination text with the
-  configured hours; it says Monday to Friday, so set it if you change the days)
+
+The text (and optional image) is the `out-of-hours` flow node, edited from APM
+under Alice messages > Conversation flow. It does not follow the hour variables,
+so update it when you change them.
 
 The CRM welcome sent as a Meta template cannot be edited, so the notice goes out
 when the candidate replies.

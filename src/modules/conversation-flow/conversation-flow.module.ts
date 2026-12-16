@@ -69,6 +69,10 @@ import { UpdateFlowNodeUseCase } from './application/use-cases/update-flow-node.
       useFactory: (config: ConfigService) => new HttpApmHandoffAdapter(config),
     },
   ],
-  exports: [ConversationFlowStateService, APM_HANDOFF_PORT],
+  exports: [
+    ConversationFlowStateService,
+    APM_HANDOFF_PORT,
+    FLOW_DEFINITION_REPOSITORY,
+  ],
 })
 export class ConversationFlowModule {}
