@@ -4,6 +4,7 @@ import { aiConfig } from './ai.config';
 import { appConfig } from './app.config';
 import { crmConfig } from './crm.config';
 import { conversationFlowConfig } from './conversation-flow.config';
+import { businessHoursConfig } from './business-hours.config';
 import { mediaConfig } from './media.config';
 import { databaseConfig } from './database.config';
 import { dataRetentionConfig } from './data-retention.config';
@@ -34,6 +35,7 @@ const createEnvFilePaths = (nodeEnv: string): string[] => [
         conversationFlowConfig,
         mediaConfig,
         dataRetentionConfig,
+        businessHoursConfig,
       ],
       validationSchema: envValidationSchema,
     }),

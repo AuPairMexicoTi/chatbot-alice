@@ -7,12 +7,26 @@ const nextStepOptions = {
     'main-menu',
 };
 
+export const OUT_OF_HOURS_NODE_ID = 'out-of-hours';
+
 export const aupairFlowDefinition: FlowDefinition = {
   // IDs nuevos para que una instalación que aún conserva los nodos del flujo
   // anterior en alc_flow_nodes no altere este guion.
   entryNodeId: 'main-menu',
   maxAttempts: 3,
   nodes: {
+    // Aviso automatico: no forma parte del recorrido; se envia aparte fuera
+    // del horario de atencion y su texto se edita desde APM.
+    [OUT_OF_HOURS_NODE_ID]: {
+      id: OUT_OF_HOURS_NODE_ID,
+      content: [
+        '💗 ¡Gracias por comunicarte con Au Pair Mexico! 💗',
+        'Nuestro horario de atención es:',
+        '🕖 Lunes a viernes: 7:00 a. m. a 10:00 p. m.',
+        'Los sábados, domingos y días festivos, la atención está sujeta a la disponibilidad de nuestros asesores.',
+        '¡Gracias por tu interés! En cuanto uno de nuestros asesores esté disponible, con gusto te atenderá.',
+      ].join('\n'),
+    },
     'main-menu': {
       id: 'main-menu',
       content:

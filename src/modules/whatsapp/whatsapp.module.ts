@@ -22,6 +22,7 @@ import {
 import { WEBHOOK_VERIFIER } from './application/ports/webhook-verifier';
 import { GenerateConversationReplyUseCase } from './application/use-cases/generate-conversation-reply.use-case';
 import { ProcessInboundWhatsAppMessageUseCase } from './application/use-cases/process-inbound-whatsapp-message.use-case';
+import { OutOfHoursNoticeService } from './application/services/out-of-hours-notice.service';
 import { QueueOutboundMessageUseCase } from './application/use-cases/queue-outbound-message.use-case';
 import { RequestHumanHandoffUseCase } from './application/use-cases/request-human-handoff.use-case';
 import { SendOutboundWhatsAppMessageUseCase } from './application/use-cases/send-outbound-whatsapp-message.use-case';
@@ -84,6 +85,7 @@ import { ConversationInactivityProcessor } from './infrastructure/processors/con
     GenerateConversationReplyUseCase,
     ProcessInboundWhatsAppMessageUseCase,
     ConversationInactivityService,
+    OutOfHoursNoticeService,
     QueueOutboundMessageUseCase,
     SendOutboundWhatsAppMessageUseCase,
     RequestHumanHandoffUseCase,

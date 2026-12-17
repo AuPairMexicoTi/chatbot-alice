@@ -407,3 +407,23 @@ describe('ConversationFlowEngine', () => {
     });
   });
 });
+
+describe('ConversationFlowEngine welcome flag', () => {
+  const engine = new ConversationFlowEngine();
+
+  it('marks only the turns that show the welcome menu', () => {
+    const started = engine.start(aupairFlowDefinition);
+    const invalid = engine.advance(aupairFlowDefinition, started.state, {
+      text: 'no se',
+      messageType: 'TEXT',
+    });
+    const advisor = engine.advance(aupairFlowDefinition, started.state, {
+      text: 'asesor',
+      messageType: 'TEXT',
+    });
+
+    expect(started.showsWelcome).toBe(true);
+    expect(invalid.showsWelcome).toBeUndefined();
+    expect(advisor.showsWelcome).toBe(false);
+  });
+});
