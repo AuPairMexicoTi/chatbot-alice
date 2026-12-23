@@ -42,7 +42,7 @@ POST event -> raw body + firma -> persistencia -> cola inbound -> procesamiento
 
 - Helmet
 - CORS allowlist
-- Rate limiting
+- Rate limiting por IP real del cliente (`APP_TRUST_PROXY`: saltos de proxy de confianza; en produccion 1 por Caddy). Sin esto Meta y el CRM comparten un solo cupo.
 - Firma HMAC opcional
 - Redacción de secretos
 

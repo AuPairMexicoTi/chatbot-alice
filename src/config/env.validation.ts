@@ -11,6 +11,7 @@ export const envValidationSchema = Joi.object({
   APP_CORS_ORIGINS: Joi.string().allow('').required(),
   CHATBOT_PUBLIC_BASE_URL: Joi.string().uri().allow('').default(''),
   APP_BODY_LIMIT: Joi.string().required(),
+  APP_TRUST_PROXY: Joi.string().allow('').default(''),
   LOG_LEVEL: Joi.string()
     .valid('silent', 'fatal', 'error', 'warn', 'info', 'debug', 'trace')
     .required(),

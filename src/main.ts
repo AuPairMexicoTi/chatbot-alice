@@ -1,13 +1,14 @@
 import helmet from 'helmet';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: true,
     bufferLogs: true,
   });
@@ -37,6 +38,13 @@ async function bootstrap(): Promise<void> {
 
     callback(new Error('CORS origin not allowed'));
   };
+
+  // Detras de Caddy: toma la IP real de X-Forwarded-For para que el Throttler
+  // lleve un cupo por cliente y no uno compartido por todo el trafico.
+  app.set(
+    'trust proxy',
+    configService.getOrThrow<number | boolean>('app.trustProxy'),
+  );
 
   app.use(helmet());
   app.enableCors({
