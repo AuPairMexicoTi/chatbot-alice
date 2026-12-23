@@ -214,7 +214,7 @@ Suggested types: `INIT`, `ADD`, `UPDATE`, `FIX`, `REFACTOR`, `DOCS`, `TEST`, `CH
 
 - Helmet
 - Allowlist-based CORS
-- Global rate limiting
+- Global rate limiting per real client IP (`APP_TRUST_PROXY`, default 1 hop in production behind Caddy)
 - Secret redaction in logs
 - Optional webhook HMAC signature
 - Webhook idempotency
